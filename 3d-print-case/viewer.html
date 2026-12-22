@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saddle IoT 18650 v02 — visualização</title>
+<style>
+  :root { --bg:#f3f6f7; --panel:#ffffff; --ink:#182e38; --muted:#49616c; --accent:#0a6e8a; --line:#d7e0e3; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:24px 28px 12px; }
+  header h1 { margin:0 0 4px; font-size:22px; }
+  header p { margin:0; color:var(--muted); font-size:14px; }
+  main { padding:12px 28px 40px; display:grid; gap:24px; }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; }
+  .viewer-toolbar { display:flex; flex-wrap:wrap; gap:8px; padding:12px; border-bottom:1px solid var(--line); align-items:center; }
+  .viewer-toolbar button { border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:8px; padding:7px 12px; font-size:13px; cursor:pointer; }
+  .viewer-toolbar button:hover { border-color:var(--accent); }
+  .viewer-toolbar button.active { background:var(--accent); border-color:var(--accent); color:#fff; }
+  .viewer-toolbar .spacer { flex:1; }
+  #viewport { position:relative; width:100%; height:65vh; min-height:420px; background:linear-gradient(#eef3f5,#dde7ea); }
+  #viewport canvas { display:block; width:100%; height:100%; }
+  #hint { position:absolute; left:12px; bottom:10px; font-size:12px; color:var(--muted); background:rgba(255,255,255,.78); padding:4px 8px; border-radius:6px; pointer-events:none; }
+  #status { padding:10px 14px; font-size:13px; color:var(--muted); border-top:1px solid var(--line); min-height:38px; }
+  #status strong { color:var(--ink); }
+  .gallery { display:grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap:16px; padding:16px; }
+  .gallery figure { margin:0; border:1px solid var(--line); border-radius:10px; overflow:hidden; background:#fff; }
+  .gallery img { display:block; width:100%; height:auto; cursor:zoom-in; }
+  .gallery figcaption { padding:8px 10px; font-size:13px; color:var(--muted); border-top:1px solid var(--line); }
+  h2 { margin:0; padding:14px 16px 0; font-size:16px; }
+  .files { padding:0 16px 14px; font-size:13px; color:var(--muted); }
+  .files code { background:#eef3f5; padding:1px 5px; border-radius:4px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Saddle IoT 18650 · V0.2</h1>
+  <p>Visualização interativa dos STLs para impressão e das pranchas técnicas geradas.</p>
+</header>
+<main>
+  <section class="card">
+    <div class="viewer-toolbar">
+      <button data-part="body" class="active">Corpo</button>
+      <button data-part="head">Cabeça / tampa</button>
+      <button data-part="separator">Divisória isolante</button>
+      <button data-part="cover">Tampão USB (TPU)</button>
+      <span class="spacer"></span>
+      <button id="btnRotate" class="active">Girar</button>
+      <button id="btnWire">Aramado</button>
+      <button id="btnReset">Resetar câmera</button>
+    </div>
+    <div id="viewport">
+      <div id="hint">Arraste para girar · roda para zoom · botão direito para mover</div>
+    </div>
+    <div id="status">Carregando…</div>
+  </section>
+
+  <section class="card">
+    <h2>Pranchas técnicas (output/*.png)</h2>
+    <div class="gallery">
+      <figure><img src="output/07_assembled_v02.png" alt="Montagem V0.2, lados da rua e do selim"><figcaption>07 · Montagem — lado da rua e lado do selim</figcaption></figure>
+      <figure><img src="output/08_cutaway_v02.png" alt="Corte longitudinal"><figcaption>08 · Corte longitudinal — XIAO, divisória, contato e mola</figcaption></figure>
+      <figure><img src="output/09_head_exploded_v02.png" alt="Cabeça eletrônica explodida"><figcaption>09 · Cabeça eletrônica — montagem explodida</figcaption></figure>
+      <figure><img src="output/10_pcb_mount_usb_v02.png" alt="Tampa vista pela boca e corte da tampa"><figcaption>10 · Tampa vista pela boca e corte da tampa isolada</figcaption></figure>
+    </div>
+    <p class="files">Arquivos para fatiar: <code>01_body_v02.stl</code>, <code>02_head_v02.stl</code>, <code>03_insulating_separator_v02.stl</code>, <code>04_usb_cover_TPU_v02.stl</code>. STEPs de montagem: <code>05_assembled_v02.step</code> e <code>06_exploded_v02.step</code> (não imprimir a montagem).</p>
+  </section>
+</main>
+
+<script src="viewer_assets/three.min.js"></script>
+<script src="viewer_assets/OrbitControls.js"></script>
+<script src="viewer_assets/STLLoader.js"></script>
+<script>
+const { OrbitControls, STLLoader } = THREE;
+
+const PARTS = {
+  body:      { file: 'output/01_body_v02.stl',                 label: 'Corpo (PETG/ASA)',                  color: 0x4c7a8f },
+  head:      { file: 'output/02_head_v02.stl',                 label: 'Cabeça / tampa (PETG/ASA, teto na mesa)', color: 0x5c8fa3 },
+  separator: { file: 'output/03_insulating_separator_v02.stl', label: 'Divisória isolante (PETG/ASA)',     color: 0xc9aa7a },
+  cover:     { file: 'output/04_usb_cover_TPU_v02.stl',        label: 'Tampão USB (TPU)',                  color: 0x3a3f45 },
+};
+
+const viewport = document.getElementById('viewport');
+const statusEl = document.getElementById('status');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(viewport.clientWidth, viewport.clientHeight);
+renderer.outputEncoding = THREE.sRGBEncoding;
+viewport.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0xe7eef1);
+
+const camera = new THREE.PerspectiveCamera(40, viewport.clientWidth / viewport.clientHeight, 0.1, 5000);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.dampingFactor = 0.08;
+controls.autoRotate = true;
+controls.autoRotateSpeed = 1.6;
+
+scene.add(new THREE.AmbientLight(0xffffff, 0.62));
+const key = new THREE.DirectionalLight(0xffffff, 0.95);
+key.position.set(80, -120, 140);
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xffffff, 0.38);
+fill.position.set(-100, 80, -60);
+scene.add(fill);
+
+const grid = new THREE.GridHelper(240, 24, 0x9fb4bc, 0xc9d7dc);
+grid.material.transparent = true;
+grid.material.opacity = 0.65;
+scene.add(grid);
+
+const loader = new STLLoader();
+const material = new THREE.MeshStandardMaterial({ color: 0x4c7a8f, roughness: 0.62, metalness: 0.05, side: THREE.DoubleSide });
+const mesh = new THREE.Mesh(new THREE.BufferGeometry(), material);
+scene.add(mesh);
+
+let current = 'body';
+let carry = Promise.resolve();
+
+function setActiveButton(part) {
+  document.querySelectorAll('[data-part]').forEach(b => b.classList.toggle('active', b.dataset.part === part));
+}
+
+function frameObject(geometry) {
+  geometry.computeBoundingBox();
+  const box = geometry.boundingBox;
+  const size = box.getSize(new THREE.Vector3());
+  const center = box.getCenter(new THREE.Vector3());
+  geometry.translate(-center.x, -center.y, -center.z);
+
+  // Z do STL é a altura: deixa em pé (Y para cima na cena).
+  geometry.rotateX(-Math.PI / 2);
+
+  const radius = Math.max(size.x, size.y, size.z);
+  grid.position.set(0, -size.z / 2 - radius * 0.02, 0);
+  grid.scale.setScalar(Math.max(0.4, (radius * 3.2) / 240));
+
+  camera.position.set(radius * 0.95, radius * 0.85, radius * 1.25);
+  camera.near = Math.max(0.1, radius / 100);
+  camera.far = radius * 20;
+  camera.updateProjectionMatrix();
+  controls.target.set(0, 0, 0);
+  controls.update();
+
+  return { size, radius };
+}
+
+function loadPart(part) {
+  const info = PARTS[part];
+  current = part;
+  setActiveButton(part);
+  statusEl.textContent = `Carregando ${info.file}…`;
+  carry = carry.then(async () => {
+    try {
+      const geometry = await loader.loadAsync(info.file);
+      geometry.computeVertexNormals();
+      const dims = frameObject(geometry);
+      mesh.geometry.dispose();
+      mesh.geometry = geometry;
+      material.color.setHex(info.color);
+      controls.autoRotate = document.getElementById('btnRotate').classList.contains('active');
+      const fmt = n => n.toFixed(1).replace('.', ',');
+      statusEl.innerHTML = `<strong>${info.label}</strong> — ${info.file} · ` +
+        `dimensões ${fmt(dims.size.x)} × ${fmt(dims.size.y)} × ${fmt(dims.size.z)} mm ` +
+        `(X × Y × Z) · ${geometry.attributes.position.count.toLocaleString('pt-BR')} vértices`;
+    } catch (err) {
+      statusEl.textContent = `Falha ao carregar ${info.file}: ${err.message}`;
+    }
+  });
+}
+
+document.querySelectorAll('[data-part]').forEach(btn => btn.addEventListener('click', () => loadPart(btn.dataset.part)));
+
+document.getElementById('btnRotate').addEventListener('click', (e) => {
+  e.currentTarget.classList.toggle('active');
+  controls.autoRotate = e.currentTarget.classList.contains('active');
+});
+
+document.getElementById('btnWire').addEventListener('click', (e) => {
+  e.currentTarget.classList.toggle('active');
+  material.wireframe = e.currentTarget.classList.contains('active');
+});
+
+document.getElementById('btnReset').addEventListener('click', () => {
+  if (mesh.geometry.boundingSphere) {
+    mesh.geometry.computeBoundingBox();
+    const b = mesh.geometry.boundingBox;
+    const s = b.getSize(new THREE.Vector3());
+    const r = Math.max(s.x, s.y, s.z);
+    camera.position.set(r * 0.95, r * 0.85, r * 1.25);
+    controls.target.set(0, 0, 0);
+    controls.update();
+  }
+});
+
+document.querySelectorAll('.gallery img').forEach(img => img.addEventListener('click', () => window.open(img.src, '_blank')));
+
+function resize() {
+  const w = viewport.clientWidth, h = viewport.clientHeight;
+  renderer.setSize(w, h);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(viewport);
+
+function animate() {
+  requestAnimationFrame(animate);
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+
+loadPart('body');
+</script>
+</body>
+</html>

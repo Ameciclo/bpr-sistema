@@ -1,0 +1,51 @@
+{
+  "external_x_mm": 28.400000000000002,
+  "external_y_mm_including_ties": 32.55018080878229,
+  "external_z_mm": 89.90066269886835,
+  "body_cross_section_mm": [
+    23.8,
+    25.6
+  ],
+  "head_cross_section_mm": [
+    28.400000000000002,
+    30.200000000000003
+  ],
+  "body_length_mm": 71.7,
+  "head_length_mm": 26.19999999999999,
+  "head_exposed_mm": 18.19999999999999,
+  "pcb_under_clearance_mm": 3.5,
+  "pcb_solder_envelope_width_mm": 22.9,
+  "separator_thickness_mm": 1.6,
+  "usb_window_mm": [
+    12.6,
+    6.6
+  ],
+  "spring_installed_mm": 3.8,
+  "spring_compression_mm": 2.2,
+  "body_volume_cm3": 17.52409935204216,
+  "head_volume_cm3": 6.6913851966946,
+  "separator_volume_cm3": 1.0272357499999971,
+  "usb_plug_volume_cm3": 0.3064074343741016,
+  "PETG_solid_g": 32.05825477939568,
+  "ASA_solid_g": 27.2621379226357,
+  "TPU_cover_g": 0.36768892124892194,
+  "case_interference_mm3": 0.0,
+  "intersections_mm3": {
+    "body/head": 0.0,
+    "body/separator": 0.0,
+    "head/separator": 0.0,
+    "cell/head": 0.0,
+    "cell/separator": 0.0,
+    "positive contact/separator": 0.0,
+    "PCB/head": 0.0,
+    "PCB/separator": 0.0,
+    "XIAO chips/head": 0.0,
+    "USB/head": 0.0,
+    "antenna/body": 0.0,
+    "R1/head": 0.0,
+    "R2/head": 0.0,
+    "R1/separator": 0.0,
+    "R2/separator": 0.0
+  },
+  "vent_nominal_section_mm2": 7.0
+}

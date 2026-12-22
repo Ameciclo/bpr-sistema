@@ -1,0 +1,57 @@
+{
+  "notice": "Computational geometry checks only; no physical or safety validation.",
+  "stl": {
+    "01_body_v02.stl": {
+      "triangles": 6560,
+      "unique_vertices": 3278,
+      "closed_two_faces_per_edge": true,
+      "min_z_mm": 0.0
+    },
+    "02_head_v02.stl": {
+      "triangles": 3232,
+      "unique_vertices": 1614,
+      "closed_two_faces_per_edge": true,
+      "min_z_mm": 0.0
+    },
+    "03_insulating_separator_v02.stl": {
+      "triangles": 1396,
+      "unique_vertices": 698,
+      "closed_two_faces_per_edge": true,
+      "min_z_mm": 0.0
+    },
+    "04_usb_cover_TPU_v02.stl": {
+      "triangles": 1324,
+      "unique_vertices": 664,
+      "closed_two_faces_per_edge": true,
+      "min_z_mm": 0.0
+    }
+  },
+  "step": {
+    "01_body_v02.step": {
+      "solid_count": 1,
+      "all_valid": true
+    },
+    "02_head_v02.step": {
+      "solid_count": 1,
+      "all_valid": true
+    },
+    "03_insulating_separator_v02.step": {
+      "solid_count": 1,
+      "all_valid": true
+    },
+    "04_usb_cover_TPU_v02.step": {
+      "solid_count": 1,
+      "all_valid": true
+    },
+    "05_assembled_v02.step": {
+      "solid_count": 27,
+      "all_valid": true
+    },
+    "06_exploded_v02.step": {
+      "solid_count": 15,
+      "all_valid": true
+    }
+  },
+  "assembly_case_interference_mm3": 0.0,
+  "body_v01_vs_v02_symmetric_difference_mm3": 0.0
+}
